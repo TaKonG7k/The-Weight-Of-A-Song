@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Top 10 Favorite Tracks</title>
+    <style>
+        /* รีเซ็ตค่าเริ่มต้น */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #121212;
+            color: #ffffff;
+            padding-bottom: 120px; /* เว้นที่ว่างให้เครื่องเล่นเพลงด้านล่าง */
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            color: #1DB954;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            color: #b3b3b3;
+        }
+
+        /* โครงสร้างหลักแบบแบ่งฝั่ง */
+        .main-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            padding: 0 20px;
+        }
+
+        /* ฝั่งซ้าย: การ์ดแนะนำเพลง */
+        .cards-section {
+            flex: 2;
+            min-width: 300px;
+        }
+
+        .grid-layout {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+        }
+
+        .music-card {
+            background-color: #181818;
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .music-card:hover {
+            background-color: #282828;
+            transform: translateY(-5px);
+        }
+
+        .album-img {
+            width: 100%;
+            aspect-ratio: 1/1;
+            object-fit: cover;
+            border-radius: 6px;
+            margin-bottom: 15px;
+        }
+
+        .song-name {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .artist-name {
+            color: #1DB954;
+            font-size: 0.95rem;
+            margin-bottom: 10px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .song-desc {
+            color: #a7a7a7;
+            font-size: 0.85rem;
+            line-height: 1.4;
+            height: 60px; /* ล็อคความสูงกล่องข้อความให้เท่ากัน */
+            overflow: hidden;
+        }
+
+        /* ฝั่งขวา: กล่องเพลย์ลิสต์ */
+        .playlist-section {
+            flex: 1;
+            min-width: 280px;
+            background-color: #181818;
+            border-radius: 8px;
+            padding: 20px;
+            height: 550px; /* จำกัดความสูงของกล่องเพลย์ลิสต์ */
+            overflow-y: auto; /* เพิ่ม Scrollbar ถ้าเพลงเยอะเกิน */
+        }
+
+        /* ตกแต่ง Scrollbar ของเพลย์ลิสต์ให้ดูโมเดิร์น */
+        .playlist-section::-webkit-scrollbar {
+            width: 6px;
+        }
+        .playlist-section::-webkit-scrollbar-thumb {
+            background-color: #333;
+            border-radius: 3px;
+        }
+
+        .playlist-section h2 {
+            font-size: 1.3rem;
+            color: #1DB954;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #282828;
+            padding-bottom: 10px;
+        }
+
+        .playlist-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-bottom: 8px;
+            transition: 0.2s;
+        }
+
+        .playlist-item:hover {
+            background-color: #282828;
+        }
+
+        .playlist-item.active {
+            background-color: #282828;
+            border-left: 4px solid #1DB954;
+        }
+
+        .thumb-img {
+            width: 50px;
+            height: 50px;
+            border-radius: 4px;
+            object-fit: cover;
+        }
+
+        .item-info h4 {
+            font-size: 1rem;
+            margin-bottom: 3px;
+        }
+
+        .item-info p {
+            font-size: 0.8rem;
+            color: #b3b3b3;
+        }
+
+        /* แถบเล่นเพลงควบคุมด้านล่าง */
+        .player-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: #181818;
+            border-top: 1px solid #282828;
+            padding: 20px 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 -5px 15px rgba(0,0,0,0.5);
+        }
+
+        .player-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            width: 40%;
+        }
+
+        .player-img {
+            width: 60px;
+            height: 60px;
+            border-radius: 4px;
+            object-fit: cover;
+        }
+
+        .player-text h3 {
+            font-size: 1.1rem;
+            margin-bottom: 4px;
+        }
+
+        .player-text p {
+            font-size: 0.9rem;
+            color: #b3b3b3;
+        }
+
+        .player-btn {
+            background-color: #1DB954;
+            color: #ffffff;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 20px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 0.9rem;
+            transition: 0.2s;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .player-btn:hover {
+            background-color: #1ed760;
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🎧 The Weight Of A Song</h1>
+        <p>Every song holds someone. This is where their stories are told.</p>
+    </header>
+
+    <div class="main-container">
+
+        <div class="cards-section">
+            <div class="grid-layout">
+                
+                <div class="music-card" onclick="changeSong('Pages', 'Wimy', 'https://cdn-images.dzcdn.net/images/cover/ddeb4312f46526c434d53b052e5e633e/500x500-000000-80-0-0.jpg', 'https://youtu.be/3qNXu90aqdQ?si=unu3DBXEagLFPNze', 1)">
+                    <img class="album-img" src="https://cdn-images.dzcdn.net/images/cover/ddeb4312f46526c434d53b052e5e633e/500x500-000000-80-0-0.jpg" alt="Cover">
+                    <div class="song-name">" Pages "</div>
+                    <div class="artist-name">By Wimy</div>
+                    <div class="song-desc">"เปรียบความสัมพันธ์ที่จบลงเหมือนหนังสือเล่มหนึ่ง ที่มีหลายบทหลายหน้า แต่ผู้ฟังยังติดอยู่กับเรื่องราวเดิมๆ"</div>
+                </div>
+
+                <div class="music-card" onclick="changeSong('About You', 'The 1975', 'https://f4.bcbits.com/img/a2113166341_16.jpg', 'https://youtu.be/tGv7CUutzqU?si=j7sDBs_xbSJQoOl3', 2)">
+                    <img class="album-img" src="https://f4.bcbits.com/img/a2113166341_16.jpg" alt="Cover">
+                    <div class="song-name">" About You "</div>
+                    <div class="artist-name">By The 1975</div>
+                    <div class="song-desc">"ความรักไม่ได้จบลงด้วยการจากลา แต่ถูกเก็บไว้ รักษาไว้ในพื่นที่เล็กๆ ของหัวใจ ที่เวลาไม่อาจเข้าถึงได้"</div>
+                </div>
+
+                <div class="music-card" onclick="changeSong('Sailor Song', 'Gigi Perez', 'https://upload.wikimedia.org/wikipedia/en/d/dd/Gigi_Perez_-_Sailor_Song.jpg', 'https://youtu.be/1lrFsXkT_rM?si=et_tHCmfoalsMDtU', 3)">
+                    <img class="album-img" src="https://upload.wikimedia.org/wikipedia/en/d/dd/Gigi_Perez_-_Sailor_Song.jpg" alt="Cover">
+                    <div class="song-name">" Sailor Song "</div>
+                    <div class="artist-name">By Gigi Perez</div>
+                    <div class="song-desc">"ยอมเป็นเรือที่หลงทางกลางมหาสมุทร ทั้งที่รู้ว่าคลื่นอาจพัดมันหายไป เพียงเพราะเชื่อว่าปลายทางมีใครบางคนรออยู่"</div>
+                </div>
+
+                <div class="music-card" onclick="changeSong('Touch', 'Cigarettes After Sex', 'https://f4.bcbits.com/img/a119125934_1x1_700.avif', 'https://youtu.be/UwTqcctD1rw?si=3ZT1zu2elV-WWGXM', 4)">
+                    <img class="album-img" src="https://f4.bcbits.com/img/a119125934_1x1_700.avif" alt="Cover">
+                    <div class="song-name">" Touch "</div>
+                    <div class="artist-name">By Cigarettes After Sex</div>
+                    <div class="song-desc">"คุณที่ไม่ได้โหยหาความรักทั้งหมด แค่โหยหาสัมผัสเล็กๆ ที่เคยทำให้หัวใจรู้สึกว่ามีใครอยู่ตรงนั้น"</div>
+                </div>
+
+                <div class="music-card" onclick="changeSong('Ninja', 'Mirrr', 'https://i.scdn.co/image/ab67616d0000b273689d7e2e0a940035ee8c849c', 'https://youtu.be/8urzvNPb-J8?si=t7YoRPejNRAceT18', 5)">
+                    <img class="album-img" src="https://i.scdn.co/image/ab67616d0000b273689d7e2e0a940035ee8c849c" alt="Cover">
+                    <div class="song-name">" Ninja "</div>
+                    <div class="artist-name">By Mirrr</div>
+                    <div class="song-desc">"บางความรักเกิดมาเพื่อเป็นเงามืด อยู่ใกล้เสมอ แต่ไม่มีวันถูกครอบครอง"</div>
+                </div>
+
+                <div class="music-card" onclick="changeSong('A Train From Now to Never', 'TELEx TELEXs', 'https://i.ytimg.com/vi/HEe4IAo__fg/hq720.jpg?sqp=-oaymwE7CK4FEIIDSFryq4qpAy0IARUAAAAAGAElAADIQj0AgKJD8AEB-AHUBoAC4AOKAgwIABABGGUgZShlMA8=&rs=AOn4CLDvTw8ntV2X7YoPfgsNmiSBWjSp-g', 'https://youtu.be/ee9LFiQmBpA?si=oJpu3qm-9mQGJ51Q', 6)">
+                    <img class="album-img" src="https://i.ytimg.com/vi/HEe4IAo__fg/hq720.jpg?sqp=-oaymwE7CK4FEIIDSFryq4qpAy0IARUAAAAAGAElAADIQj0AgKJD8AEB-AHUBoAC4AOKAgwIABABGGUgZShlMA8=&rs=AOn4CLDvTw8ntV2X7YoPfgsNmiSBWjSp-g" alt="Cover">
+                    <div class="song-name">" A Train From Now to Never "</div>
+                    <div class="artist-name">By TELEx TELEXs</div>
+                    <div class="song-desc">"เหมือนยืนมองรถไฟเที่ยวสุดท้ายเคลื่อนออกจากชานชาลา ทั้งที่หัวใจยังวิ่งตามไม่ทัน"</div>
+                </div>
+
+                <div class="music-card" onclick="changeSong('Dance With Me', 'BlackbeansG', 'https://i.scdn.co/image/ab67616d0000b273d2131b5e1a131694055d59c6', 'https://youtu.be/10GeHGvHUsA?si=4MNMFhiC95erjF9O', 7)">
+                    <img class="album-img" src="https://i.scdn.co/image/ab67616d0000b273d2131b5e1a131694055d59c6" alt="Cover">
+                    <div class="song-name">" Dance With Me "</div>
+                    <div class="artist-name">By Blackbeans</div>
+                    <div class="song-desc">"คืนนี้เราอาจเป็นเพียงคนแปลกหน้าที่เต้นรำด้วยกัน แต่ในจังหวะนั้น มันคือเรื่องจริงทั้งหมดของหัวใจ"</div>
+                </div>
+
+                <div class="music-card" onclick="changeSong(' Somebody Is Pleasure', 'Aziz Hedra', 'https://cdn-images.dzcdn.net/images/cover/46bededd0cd66ead764dd87409155b9a/1900x1900-000000-80-0-0.jpg', 'https://youtu.be/cMqfTJdbXpY?si=VhG1QaTGbDWWUK5y', 8)">
+                    <img class="album-img" src="https://cdn-images.dzcdn.net/images/cover/46bededd0cd66ead764dd87409155b9a/1900x1900-000000-80-0-0.jpg" alt="Cover">
+                    <div class="song-name">" Somebody Is Pleasure "</div>
+                    <div class="artist-name">By Aziz Hedra</div>
+                    <div class="song-desc">"ทำไมถึงมัวแต่เฝ้ามองผู้คนค้นพบความหมายของชีวิต ในขณะที่ตัวเองยังหลงทางอยู่ในคำถามเดิมๆ"</div>
+                </div>
+
+                <div class="music-card" onclick="changeSong('To The Bone', 'Pamungkas', 'https://i.scdn.co/image/ab67616d0000b273c5c5edb34e1c9b8a7c3af581', 'https://youtu.be/oIYWenB637c?si=pzlZMiiP1EzyypCI', 9)">
+                    <img class="album-img" src="https://i.scdn.co/image/ab67616d0000b273c5c5edb34e1c9b8a7c3af581" alt="Cover">
+                    <div class="song-name">" To The Bone "</div>
+                    <div class="artist-name">By Pamungkas</div>
+                    <div class="song-desc">"การยืนอยู่ต่อหน้าใครสักคนโดยไร้เกราะกำบัง และหวังว่าความจริงทั้งหมดของเราจะไม่ทำให้เขาหันหลังจากไป"</div>
+                </div>
+
+                <div class="music-card" onclick="changeSong('Multo', 'Cup of Joe', 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcStbjih_NodKeoTzBN8vASShg4DGOVu_N35mlgYSrh0vg&s=10', 'https://youtu.be/Rht8rS4cR1s?si=SP_pPceVKy-K-CLq', 10)">
+                    <img class="album-img" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcStbjih_NodKeoTzBN8vASShg4DGOVu_N35mlgYSrh0vg&s=10" alt="Cover">
+                    <div class="song-name">" Multo "</div>
+                    <div class="artist-name">By Cup of Joe</div>
+                    <div class="song-desc">"ความคิดถึงที่วนเวียนเหมือนวิญญาณ ไร้ตัวตน แต่สัมผัสได้ในทุกคืนที่เงียบงัน"</div>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="playlist-section">
+            <h2>Total!</h2>
+            
+            <div id="item-1" class="playlist-item active" onclick="changeSong('Pages', 'Wimy', 'https://cdn-images.dzcdn.net/images/cover/ddeb4312f46526c434d53b052e5e633e/500x500-000000-80-0-0.jpg', 'https://youtu.be/3qNXu90aqdQ?si=qDAH_a6PWkgVz1QJ', 1)">
+                <img class="thumb-img" src="https://cdn-images.dzcdn.net/images/cover/ddeb4312f46526c434d53b052e5e633e/500x500-000000-80-0-0.jpg" alt="Thumb">
+                <div class="item-info">
+                    <h4>Pages</h4>
+                    <p>Wimy</p>
+                </div>
+            </div>
+
+            <div id="item-2" class="playlist-item" onclick="changeSong('About You', 'The 1975', 'https://f4.bcbits.com/img/a2113166341_16.jpg', 'https://youtu.be/tGv7CUutzqU?si=P81V781eZPg0Y7a0', 2)">
+                <img class="thumb-img" src="https://f4.bcbits.com/img/a2113166341_16.jpg" alt="Thumb">
+                <div class="item-info">
+                    <h4>About You</h4>
+                    <p>The 1975</p>
+                </div>
+            </div>
+
+            <div id="item-3" class="playlist-item" onclick="changeSong('Sailor Song', 'Gigi Perez', 'https://upload.wikimedia.org/wikipedia/en/d/dd/Gigi_Perez_-_Sailor_Song.jpg', 'https://youtu.be/1lrFsXkT_rM?si=DOvSFosBVLy0y0ez', 3)">
+                <img class="thumb-img" src="https://upload.wikimedia.org/wikipedia/en/d/dd/Gigi_Perez_-_Sailor_Song.jpg" alt="Thumb">
+                <div class="item-info">
+                    <h4>Sailor Song</h4>
+                    <p>Gigi Perez</p>
+                </div>
+            </div>
+
+            <div id="item-4" class="playlist-item" onclick="changeSong('Touch', 'Cigarettes After Sex', 'https://f4.bcbits.com/img/a119125934_1x1_700.avif', 'https://youtu.be/UwTqcctD1rw?si=OvYs3qZ54uuENPpx', 4)">
+                <img class="thumb-img" src="https://f4.bcbits.com/img/a119125934_1x1_700.avif" alt="Thumb">
+                <div class="item-info">
+                    <h4>Touch</h4>
+                    <p>Cigarettes After Sex</p>
+                </div>
+            </div>
+
+            <div id="item-5" class="playlist-item" onclick="changeSong('Ninja', 'Mirrr', 'https://i.scdn.co/image/ab67616d0000b273689d7e2e0a940035ee8c849c', 'https://youtu.be/8urzvNPb-J8?si=t7YoRPejNRAceT18', 5)">
+                <img class="thumb-img" src="https://i.scdn.co/image/ab67616d0000b273689d7e2e0a940035ee8c849c" alt="Thumb">
+                <div class="item-info">
+                    <h4>Ninja</h4>
+                    <p>Mirrr</p>
+                </div>
+            </div>
+
+            <div id="item-6" class="playlist-item" onclick="changeSong('A Train From Now to Never', 'TELEx TELEXs', 'https://i.ytimg.com/vi/HEe4IAo__fg/hq720.jpg?sqp=-oaymwE7CK4FEIIDSFryq4qpAy0IARUAAAAAGAElAADIQj0AgKJD8AEB-AHUBoAC4AOKAgwIABABGGUgZShlMA8=&rs=AOn4CLDvTw8ntV2X7YoPfgsNmiSBWjSp-g', 'https://youtu.be/ee9LFiQmBpA?si=wsjqhqz_eLp_3rhF', 6)">
+                <img class="thumb-img" src="https://i.ytimg.com/vi/HEe4IAo__fg/hq720.jpg?sqp=-oaymwE7CK4FEIIDSFryq4qpAy0IARUAAAAAGAElAADIQj0AgKJD8AEB-AHUBoAC4AOKAgwIABABGGUgZShlMA8=&rs=AOn4CLDvTw8ntV2X7YoPfgsNmiSBWjSp-g" alt="Thumb">
+                <div class="item-info">
+                    <h4>A Train From Now to Never</h4>
+                    <p>TELEx TELEXs</p>
+                </div>
+            </div>
+
+            <div id="item-7" class="playlist-item" onclick="changeSong('Dance With Me', 'Blackbeans', 'https://i.scdn.co/image/ab67616d0000b273d2131b5e1a131694055d59c6', 'https://youtu.be/10GeHGvHUsA?si=Xa6d3Vg4MJ0yQc_c', 7)">
+                <img class="thumb-img" src="https://i.scdn.co/image/ab67616d0000b273d2131b5e1a131694055d59c6" alt="Thumb">
+                <div class="item-info">
+                    <h4>Dance With Me</h4>
+                    <p>Blackbeans</p>
+                </div>
+            </div>
+
+            <div id="item-8" class="playlist-item" onclick="changeSong('Somebody Is Pleasure', 'Aziz Hedra', 'https://cdn-images.dzcdn.net/images/cover/46bededd0cd66ead764dd87409155b9a/1900x1900-000000-80-0-0.jpg', 'https://youtu.be/cMqfTJdbXpY?si=1L7mg381KsL0JFhc', 8)">
+                <img class="thumb-img" src="https://cdn-images.dzcdn.net/images/cover/46bededd0cd66ead764dd87409155b9a/1900x1900-000000-80-0-0.jpg" alt="Thumb">
+                <div class="item-info">
+                    <h4>Somebody Is Pleasure</h4>
+                    <p>Aziz Hedra</p>
+                </div>
+            </div>
+
+            <div id="item-9" class="playlist-item" onclick="changeSong('To The Bone', 'Pamungkas', 'https://i.scdn.co/image/ab67616d0000b273c5c5edb34e1c9b8a7c3af581', 'https://youtu.be/oIYWenB637c?si=IW3axs6pyOEbaRUs', 9)">
+                <img class="thumb-img" src="https://i.scdn.co/image/ab67616d0000b273c5c5edb34e1c9b8a7c3af581" alt="Thumb">
+                <div class="item-info">
+                    <h4>To The Bone</h4>
+                    <p>Pamungkas</p>
+                </div>
+            </div>
+
+            <div id="item-10" class="playlist-item" onclick="changeSong('Multo', 'Cup of Joe', 'https://i.scdn.co/image/ab67616d0000b273394048503e3be0e65e962638', 'https://youtu.be/Rht8rS4cR1s?si=T9lm5dA6iKqZ5pZj', 10)">
+                <img class="thumb-img" src="https://i.scdn.co/image/ab67616d0000b273394048503e3be0e65e962638" alt="Thumb">
+                <div class="item-info">
+                    <h4>Multo</h4>
+                    <p>Cup of Joe</p>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="player-bar">
+        <div class="player-info">
+            <img id="current-img" class="player-img" src="https://cdn.pixabay.com/photo/2016/03/23/17/27/music-note-1275180_640.png" alt="Current Cover">
+            <div class="player-text">
+                <h3 id="current-title">Song</h3>
+                <p id="current-artist">Artist</p>
+            </div>
+        </div>
+        
+        <a id="current-link" href="https://www.youtube.com" target="_blank" class="player-btn">Let's start</a>
+    </div>
+
+    <script>
+        function changeSong(title, artist, imgUrl, musicLink, id) {
+            // 1. เปลี่ยนข้อมูลที่เครื่องเล่นด้านล่าง
+            document.getElementById('current-title').innerText = title;
+            document.getElementById('current-artist').innerText = artist;
+            document.getElementById('current-img').src = imgUrl;
+            document.getElementById('current-link').href = musicLink;
+
+            // 2. เคลียร์ไฮไลท์ active จากทุกแถบในเพลย์ลิสต์
+            const items = document.querySelectorAll('.playlist-item');
+            items.forEach(function(item) {
+                item.classList.remove('active');
+            });
+
+            // 3. ไฮไลท์แถบเพลย์ลิสต์ที่เราเพิ่งคลิกเลือก
+            const selectedItem = document.getElementById('item-' + id);
+            if (selectedItem) {
+                selectedItem.classList.add('active');
+            }
+        }
+    </script>
+</body>
+</html>
